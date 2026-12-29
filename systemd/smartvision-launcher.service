@@ -1,0 +1,34 @@
+# Firmware update of the SmartVision CAN nodes, at every boot.
+#
+# Runs once before smartvision.service: resets the nodes, updates the ones
+# whose firmware differs from /opt/smartvision/firmware, then starts all of
+# them. With the boot loader waiting for RUN_APP, without this unit the nodes
+# stay in the boot loader.
+#
+# A failure (exit code 1: missing node, failed update...) leaves this unit
+# "failed" but does not stop smartvision: Before= only orders the two units,
+# smartvision then reports the nodes that do not answer.
+#   Result:  systemctl status smartvision-launcher
+#   Log:     journalctl -u smartvision-launcher -b
+[Unit]
+Description=SmartVision CAN node firmware update
+Requires=smartvision-can.service
+After=smartvision-can.service
+Before=smartvision.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/smartvision/bin/smartvision_launcher --interface can0 --firmware-dir /opt/smartvision/firmware
+# Worst case: every node erased twice (15 s each) plus the programming
+TimeoutStartSec=10min
+
+# No privileges needed: CAN raw sockets do not require root and the firmware
+# folder is only read. DynamicUser: a temporary user, created for the run
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

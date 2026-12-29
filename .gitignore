@@ -1,0 +1,34 @@
+# Compiled files
+*.o
+*.obj
+*.a
+*.so
+*.out
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+Makefile
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+
+# Build directories (build.sh)
+build/
+build_aarch64/
+build_aarch64_debug/
+build_aarch64_relwithdebinfo/
+
+# Firmware images used for tests (they come from the node projects)
+*.bin
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db

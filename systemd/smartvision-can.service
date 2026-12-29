@@ -1,0 +1,27 @@
+# CAN FD interface of the SmartVision nodes.
+#
+# Brings can0 up in CAN FD mode with the bit timing of the node boot loader
+# (1 Mbit/s nominal, 2 Mbit/s data, sample point 81.25 %) and automatic
+# restart after a bus-off. ip link needs root, so this is a separate unit:
+# the launcher itself runs without privileges.
+[Unit]
+Description=SmartVision CAN FD interface (can0)
+# The unit follows the interface: started when the CAN driver creates can0,
+# stopped if it disappears
+BindsTo=sys-subsystem-net-devices-can0.device
+After=sys-subsystem-net-devices-can0.device
+
+[Service]
+Type=oneshot
+# Stays "active" after the commands: the units ordered after it see the
+# interface ready
+RemainAfterExit=yes
+# The bit timing can be changed only with the interface down ("-": an
+# interface already down is not an error)
+ExecStartPre=-/usr/sbin/ip link set can0 down
+ExecStart=/usr/sbin/ip link set can0 type can bitrate 1000000 sample-point 0.812 dbitrate 2000000 dsample-point 0.812 fd on restart-ms 100
+ExecStart=/usr/sbin/ip link set can0 up
+ExecStop=/usr/sbin/ip link set can0 down
+
+[Install]
+WantedBy=multi-user.target
